@@ -1,0 +1,10 @@
+{
+  // Tells Cloudflare to serve this folder as a website.
+  // "name" must match your project name in Cloudflare.
+  "name": "sathya-speaks",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}
