@@ -1,0 +1,16 @@
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/publish.html
+  Cache-Control: no-cache
+/config.js
+  Cache-Control: no-cache
+/reviews.json
+  Cache-Control: no-cache
+/reports/reports.json
+  Cache-Control: no-cache
+/assets/site.js
+  Cache-Control: no-cache
+/assets/site.css
+  Cache-Control: no-cache
