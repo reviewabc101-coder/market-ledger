@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add a report</title>
+<meta name="claude:search" content="Author's page for adding a PDF market report to the website: choose the PDF, confirm its date, type and title, then download the correctly named file and the updated report list to upload.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<style>
+.ph{border-bottom:1px solid var(--line);padding-block:20px}
+.ph .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.ph h1{font-size:clamp(26px,4vw,36px);font-weight:800}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.drop{display:grid;place-items:center;text-align:center;gap:8px;min-height:200px;border:3px dashed var(--line);border-radius:18px;padding:24px;cursor:pointer;background:var(--card)}
+.drop.over{border-color:var(--blue);background:var(--soft)}
+.drop strong{font-size:20px}
+.drop span{color:var(--mute);font-size:15px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.form{display:grid;gap:14px;margin-top:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.name{font:600 15px ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.out{font-size:15px;color:var(--mute);min-height:1.3em;margin:0}
+.box{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card)}
+.box h2{font-size:21px}
+.box ol{padding-left:1.2em;margin:.6em 0 0}
+.box li{margin:.45em 0}
+.box code{background:var(--soft);padding:1px 6px;border-radius:5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tabs button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;cursor:pointer;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.how[hidden]{display:none}
+</style>
+<header class="ph">
+  <div class="wrap">
+    <h1>Add a report</h1>
+    <a class="btn ghost" href="index.html">Back to the site</a>
+  </div>
+</header>
+<main class="wrap band" style="padding-top:28px">
+  <div class="grid">
+    <section>
+      <label class="drop" id="drop">
+        <input type="file" id="pdf" accept="application/pdf,.pdf">
+        <strong id="dropT">Choose the PDF report</strong>
+        <span id="dropS">or drop it here</span>
+      </label>
+
+      <div class="form">
+        <div class="two">
+          <label class="field">Report date<input type="date" id="date"></label>
+          <label class="field">Type
+            <select id="type"><option value="daily">Daily report</option><option value="weekly">Weekly wrap (Saturday)</option><option value="sunday">The week that was (Sunday)</option></select>
+          </label>
+        </div>
+        <label class="field">Title (optional)<input id="title" maxlength="100" placeholder="e.g. Banks lift Nifty as crude cools"></label>
+        <label class="field">One-line summary (optional, helps archive search)<input id="summary" maxlength="200"></label>
+        <div class="field">File name to upload<div class="name" id="fname">—</div></div>
+        <div class="acts">
+          <button class="btn" id="dlPdf" type="button">Download PDF with this name</button>
+          <button class="btn ghost" id="dlJson" type="button">Download updated reports.json</button>
+        </div>
+        <p class="out" id="out" role="status"></p>
+      </div>
+    </section>
+
+    <aside class="box">
+      <h2>How to upload</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-t="cf">Cloudflare Pages / GitHub</button>
+        <button type="button" role="tab" aria-selected="false" data-t="hs">Hostinger / cPanel</button>
+      </div>
+      <div class="how" id="how-cf">
+        <ol>
+          <li>Name the PDF with the date first, as shown on the left. A title after the date is optional: <code>2026-12-09 Banks lift Nifty.pdf</code></li>
+          <li>On github.com, open your site's <code>reports</code> folder → <strong>Add file → Upload files</strong>.</li>
+          <li>Drop the PDF and click <strong>Commit changes</strong>.</li>
+        </ol>
+        <p>That's all. The site rebuilds itself in about a minute and the date lights up on the calendar. You do not need reports.json for this route.</p>
+      </div>
+      <div class="how" id="how-hs" hidden>
+        <ol>
+          <li>Choose the PDF on the left and check the date, type and title.</li>
+          <li>Click both download buttons.</li>
+          <li>In Hostinger <strong>File Manager</strong>, open <code>public_html/reports</code> and upload both files, replacing the old <code>reports.json</code>.</li>
+        </ol>
+        <p>Open this page on your live site so it starts from the current list of reports.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const typeFor = s => { const [y, m, d] = s.split('-').map(Number); const w = new Date(y, m - 1, d).getDay(); return w === 6 ? 'weekly' : w === 0 ? 'sunday' : 'daily'; };
+let file = null;
+
+const clean = t => t.replace(/[\\/:*?"<>|#%&{}$!'@+`=]/g, '').replace(/\s+/g, ' ').trim();
+function fname() {
+  const d = $('#date').value;
+  if (!d) return '';
+  const t = clean($('#title').value);
+  return d + (t ? ' ' + t : '') + '.pdf';
+}
+function update() { $('#fname').textContent = fname() || '—'; }
+
+function take(f) {
+  if (!f) return;
+  if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) { $('#out').textContent = 'That is not a PDF file.'; return; }
+  file = f;
+  $('#dropT').textContent = f.name;
+  $('#dropS').textContent = `${(f.size / 1024 / 1024).toFixed(2)} MB · choose another to replace`;
+  const m = f.name.match(/(\d{4}-\d{2}-\d{2})/);
+  if (m) { $('#date').value = m[1]; $('#type').value = typeFor(m[1]); }
+  $('#out').textContent = '';
+  update();
+}
+$('#date').value = ymd(new Date());
+$('#type').value = typeFor($('#date').value);
+update();
+
+$('#pdf').addEventListener('change', e => take(e.target.files[0]));
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => take(e.dataTransfer.files[0]));
+$('#date').addEventListener('change', () => { if ($('#date').value) $('#type').value = typeFor($('#date').value); update(); });
+$('#title').addEventListener('input', update);
+
+function download(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+$('#dlPdf').onclick = () => {
+  if (!file) { $('#out').textContent = 'Choose the PDF first.'; return; }
+  if (!$('#date').value) { $('#out').textContent = 'Pick the report date.'; return; }
+  download(fname(), file);
+  $('#out').textContent = `Saved as “${fname()}”.`;
+};
+$('#dlJson').onclick = async () => {
+  if (!$('#date').value) { $('#out').textContent = 'Pick the report date.'; return; }
+  let list = [], warn = '';
+  try { const r = await fetch('reports/reports.json', {cache: 'no-cache'}); if (r.ok) list = await r.json(); else throw 0; }
+  catch (e) { warn = ' The current list could not be read, so this list has only this report. Open this page on your live site instead.'; }
+  const date = $('#date').value;
+  const titles = {daily: 'Daily report', weekly: 'Weekly wrap', sunday: 'The week that was'};
+  const entry = {date, type: $('#type').value, title: $('#title').value.trim() || titles[$('#type').value], summary: $('#summary').value.trim(), file: fname()};
+  list = (Array.isArray(list) ? list : []).filter(r => r.date !== date);
+  list.push(entry);
+  list.sort((a, b) => b.date.localeCompare(a.date));
+  download('reports.json', new Blob([JSON.stringify(list, null, 1) + '\n'], {type: 'application/json'}));
+  $('#out').textContent = `reports.json saved with ${list.length} reports.` + warn;
+};
+
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $('#how-cf').hidden = b.dataset.t !== 'cf';
+  $('#how-hs').hidden = b.dataset.t !== 'hs';
+});
+}
+</script>
+</body>
+</html>

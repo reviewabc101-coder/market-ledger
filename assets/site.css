@@ -1,0 +1,31 @@
+/* VOICE: a sober daily ledger, the clarity of a newspaper markets page.
+   IDEA: a transit map — the week is one line; Mon–Fri are daily stops, Saturday and Sunday are interchange stations.
+   PICTURE: the week line in the hero, its colours reused for every report type, dot and badge.
+   COLOUR and TYPE: white / night #0e1116, line blue (daily), amber (weekly), green (week that was), red for today. Figtree throughout.
+   LAYOUT: title and intro, the full-width week line, then reader left with calendar and archive on the right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#eef1f5);--mute:light-dark(#555d68,#a3abb7);
+--line:light-dark(#e3e6eb,#262c36);--soft:light-dark(#f4f6f9,#161b23);--card:light-dark(#fff,#131820);
+--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--red:#e6261f;
+--blue-t:light-dark(#0a5cff,#5c93ff);--green-t:light-dark(#00804a,#2fcf87);--amber-t:light-dark(#8a5d00,#ffc94d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,34px);font-weight:800}
+a{color:var(--blue-t)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.band{padding-block:clamp(36px,5vw,72px)}
+.band.alt{background:var(--soft)}
+.lede{color:var(--mute);max-width:62ch;margin:.5em 0 0}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.field{display:grid;gap:6px;font-weight:600;font-size:15px}
+.field input,.field select,.field textarea{font-size:16px;font-weight:400;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft)}
+.badge::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,var(--blue))}
+.t-daily{--c:var(--blue)}.t-weekly{--c:var(--amber)}.t-sunday{--c:var(--green)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
