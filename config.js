@@ -8,14 +8,10 @@ window.SITE = {
 
   // Shown at the top of the home page. One string per paragraph.
   intro: [
-    "Most wealth conversations follow a predictable script: fill out a questionnaire, run a retirement calculator, and buy a product. But standard formulas leave out how life actually works—how living longer changes the math, why private healthcare needs a dedicated strategy, or why spending on travel, hobbies, and family matters just as much as saving.
-
-Sathya’s work isn't about pushing trades or collecting chequebooks. He prefer’s to ask the straightforward, sometimes uncomfortable questions that help put your real priorities on paper—the fears, actual goals, and the behavioral blind spots that standard planning ignores.
-",
-    "He views his role simply as a clear, fact-driven audit of where you stand, helping you align your wealth with how you actually want to live.
-
-If you value a direct, quiet conversation without the pitch, Sathya’s always open to connecting.
-", 
+    "Most wealth conversations follow a predictable script: fill out a questionnaire, run a retirement calculator, and buy a product. But standard formulas leave out how life actually works—how living longer changes the math, why private healthcare needs a dedicated strategy, or why spending on travel, hobbies, and family matters just as much as saving.",
+    "Sathya’s work isn't about pushing trades or collecting chequebooks. He prefers to ask the straightforward, sometimes uncomfortable questions that help put your real priorities on paper—the fears, actual goals, and the behavioral blind spots that standard planning ignores.",
+    "He views his role simply as a clear, fact-driven audit of where you stand, helping you align your wealth with how you actually want to live.",
+    "If you value a direct, quiet conversation without the pitch, Sathya’s always open to connecting."
   ],
 
   author: {
@@ -42,10 +38,14 @@ If you value a direct, quiet conversation without the pitch, Sathya’s always o
   },
 
   sources: [
-    { name: "Business Standard, Bloomberg, Live Mint, Financial Express, MoneyControl.com, PTI
-and other online sources." },
-    
-      ],
+    { name: "Business Standard", url: "", what: "" },
+    { name: "Bloomberg", url: "", what: "" },
+    { name: "Live Mint", url: "", what: "" },
+    { name: "Financial Express", url: "", what: "" },
+    { name: "MoneyControl.com", url: "", what: "" },
+    { name: "PTI", url: "", what: "" },
+    { name: "Other online sources", url: "", what: "" }
+  ],
 
   // Edit to match your actual registration status before going live.
   disclaimer: "This website is for information and education only. Nothing here is investment advice or a recommendation to buy, sell or hold any security. Markets carry risk; please consult a SEBI-registered adviser before investing. Figures are taken from the sources listed and may be revised by them."
