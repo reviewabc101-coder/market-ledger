@@ -34,7 +34,7 @@ window.SITE = {
   reviews: {
     // Free key from https://web3forms.com — reviews then arrive in your inbox for approval.
     // Leave empty and the form opens the reader's email app instead.
-    web3formsKey: ""
+    web3formsKey: "e82ea97a-53bb-4ec2-8c08-a878b0066ab4"
   },
 
   sources: [
