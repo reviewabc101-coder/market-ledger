@@ -21,7 +21,7 @@ If you value a direct, quiet conversation without the pitch, Sathya’s always o
   author: {
     name: "Sathyanarayana N",
     role: "Investment Research & Wealth Management Consultant",
-    photo: "",            // e.g. "assets/author.jpg" — leave empty to show initials
+    photo: "assets/author.jpeg",            // e.g. "assets/author.jpg" — leave empty to show initials
     bio: [
       "Sathya brings 31 years of professional experience to these conversations, built on a simple principle: long-term relationships always come ahead of short-term transactions.",
       "The path hasn't been a standard corporate climb. He started his career on the retail floor selling shoes in Chennai, built and led a US real estate research division from scratch into a profitable business unit, and managed market research across the automotive and entertainment sectors. Between 2006 and 2016, turned around underperforming branches and state operations for a leading South Indian brokerage—building a division that remains one of its top revenue contributors today."
