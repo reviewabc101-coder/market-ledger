@@ -45,10 +45,10 @@ function setHead(type, title, date) {
   $('#rDate').textContent = date ? longDate(date) : '';
 }
 
-async function open(date, scroll) {
+async function open(date, scroll, keep) {
   const r = byDate.get(date);
   cur = date;
-  if (location.hash !== '#r-' + date) history.replaceState(null, '', '#r-' + date);
+  if (/^#r-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   const d = parse(date);
   view = new Date(d.getFullYear(), d.getMonth(), 1);
   drawCal();
@@ -116,8 +116,8 @@ function navState() {
   const i = reports.findIndex(r => r.date === cur);
   const older = i >= 0 ? reports[i + 1] : reports.find(r => r.date < cur);
   const newer = i >= 0 ? reports[i - 1] : [...reports].reverse().find(r => r.date > cur);
-  $('#prev').disabled = !older; $('#prev').onclick = () => older && open(older.date);
-  $('#next').disabled = !newer; $('#next').onclick = () => newer && open(newer.date);
+  $('#prev').disabled = !older; $('#prev').onclick = () => older && open(older.date, false, true);
+  $('#next').disabled = !newer; $('#next').onclick = () => newer && open(newer.date, false, true);
 }
 
 function drawCal() {
@@ -154,10 +154,10 @@ function drawArch() {
   $('#arch').innerHTML = h;
 }
 
-$('#cal').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) open(b.dataset.d); });
+$('#cal').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) open(b.dataset.d, false, true); });
 $('#arch').addEventListener('click', e => {
   if (e.target.closest('#more')) { shown += 40; drawArch(); return; }
-  const b = e.target.closest('button[data-d]'); if (b) open(b.dataset.d, innerWidth < 980);
+  const b = e.target.closest('button[data-d]'); if (b) open(b.dataset.d, innerWidth < 980, true);
 });
 $('#mPrev').onclick = () => { view.setMonth(view.getMonth() - 1); drawCal(); };
 $('#mNext').onclick = () => { view.setMonth(view.getMonth() + 1); drawCal(); };
@@ -176,14 +176,14 @@ $('#metro').querySelectorAll('.stop').forEach(s => {
   s.addEventListener('click', () => {
     const r = s.dataset.type ? reports.find(x => typeOf(x) === s.dataset.type)
       : reports.find(x => typeOf(x) === 'daily' && parse(x.date).getDay() === +s.dataset.dow);
-    if (r) open(r.date, true); else $('#reports').scrollIntoView();
+    if (r) open(r.date, true, true); else $('#reports').scrollIntoView();
   });
 });
 $('#ctaLatest').addEventListener('click', e => { if (reports[0]) { e.preventDefault(); open(reports[0].date, true); } });
 
 addEventListener('hashchange', () => {
   const m = location.hash.match(/^#r-(\d{4}-\d{2}-\d{2})$/);
-  if (m && m[1] !== cur) open(m[1], true);
+  if (m && m[1] !== cur) open(m[1], true, true);
 });
 
 fetch('reports/reports.json', {cache: 'no-cache'})
@@ -194,7 +194,7 @@ fetch('reports/reports.json', {cache: 'no-cache'})
     byDate = new Map(reports.map(r => [r.date, r]));
     drawArch();
     const m = location.hash.match(/^#r-(\d{4}-\d{2}-\d{2})$/);
-    if (m) open(m[1], true);
+    if (m) open(m[1], true, true);
     else if (reports[0]) open(reports[0].date);
     else { setHead('daily', 'No reports yet', ''); $('#rBody').innerHTML = '<p class="empty">The first report will appear here.</p>'; drawCal(); }
   })
@@ -227,27 +227,26 @@ rate.addEventListener('mouseleave', () => paint(rating));
 
 $('#rf').addEventListener('submit', async e => {
   e.preventDefault();
-  const f = e.target, msg = $('#rfMsg');
+  const f = e.target, msg = $('#rfMsg'), btn = f.querySelector('button[type=submit]');
   const name = f.name.value.trim(), city = f.city.value.trim(), text = f.text.value.trim();
-  if (!name || !text || !rating || !f.ok.checked) { msg.textContent = 'Please add your name, a star rating and your review, and tick the box.'; return; }
+  if (!name || !text || !rating) { msg.textContent = 'Please add your name, a star rating and your review.'; return; }
+  if (f.botcheck.checked) return;
   const key = (S.reviews || {}).web3formsKey;
-  if (key) {
-    msg.textContent = 'Sending…';
-    try {
-      const res = await fetch('https://api.web3forms.com/submit', {method: 'POST',
-        headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-        body: JSON.stringify({access_key: key, subject: 'New review for ' + (S.name || 'the site'), from_name: name, name, city, rating, review: text})});
-      const out = await res.json();
-      if (!out.success) throw new Error();
-      f.reset(); rating = 0; paint(0);
-      msg.textContent = 'Thank you. Your review has been received and will appear once it has been read.';
-    } catch (err) {
-      msg.textContent = `Your review could not be sent just now. Please email it to ${mail}.`;
-    }
-  } else {
-    const body = `Name: ${name}\nCity: ${city}\nRating: ${rating}/5\n\n${text}`;
-    location.href = `mailto:${mail}?subject=${encodeURIComponent('Review for ' + (S.name || 'the site'))}&body=${encodeURIComponent(body)}`;
-    msg.textContent = `Your email app should open with the review filled in. If it doesn't, please send it to ${mail}.`;
+  if (!key) { msg.textContent = 'Reviews cannot be sent just yet. Please try again later.'; return; }
+  msg.textContent = 'Sending…'; btn.disabled = true;
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {method: 'POST',
+      headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({access_key: key, subject: 'New review for ' + (S.name || 'the site'), from_name: S.name || 'Website',
+        Name: name, City: city || '—', Rating: rating + ' / 5', Review: text,
+        'OK to publish': f.ok.checked ? 'Yes' : 'No', botcheck: false})});
+    const out = await res.json();
+    if (!out.success) throw new Error(out.message);
+    f.reset(); rating = 0; paint(0);
+    msg.textContent = 'Thank you. Your review has been sent.';
+  } catch (err) {
+    msg.textContent = 'Your review could not be sent just now. Please try again in a few minutes.';
   }
+  btn.disabled = false;
 });
 }
