@@ -1,0 +1,18 @@
+{
+  // Tells Cloudflare how to run the site.
+  // "name" must match your project name in Cloudflare.
+  "name": "sathya-speaks",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Visitor counter storage
+  "durable_objects": {
+    "bindings": [{ "name": "COUNTER", "class_name": "VisitCounter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["VisitCounter"] }]
+}
