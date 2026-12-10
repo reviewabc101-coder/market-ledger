@@ -9,8 +9,8 @@ window.SITE = {
   // Big heading at the top of the page. Keep each on one line.
   hero: {
     eyebrow: "Market Lens",
-    title: "Beyond the obvious.",
-    subtitle: "Independent perspectives. Informed choices."
+    title: "Markets. Interpreted.",
+    subtitle: "Daily notes on Indian and global markets, with context over commentary."
   },
 
   // Heading beside the introduction paragraphs.
